@@ -1,5 +1,2 @@
-Hey!
-Open #prodbybiell.github.io/game/
-its a GrabPack Test!
-
-prodbybiell.github.io/game/
+prodbybiell.github.io/game/gpt
+prodbybiell.github.io/game/icescream
