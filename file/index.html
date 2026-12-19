@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
     <!-- TITLE AND DESCRIPTION FOR GOOGLE -->
     <title>Poppy Playtime Web - prodbybiell</title>
     <meta name="description" content="Play Poppy Playtime Web online directly in your browser. Hosted by prodbybiell.">
@@ -78,18 +78,30 @@
         var div = document.createElement('div');
         div.innerHTML = msg;
         warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px; color: white; position: absolute; top: 0; width: 100%;';
+        if (type == 'error') div.style = 'background: red; padding: 10px; color: white; position: absolute; top: 0; width: 100%; z-index: 10;';
         else {
-          setTimeout(function() { warningBanner.removeChild(div); }, 5000);
+          setTimeout(function() {
+            if (div.parentNode) warningBanner.removeChild(div);
+          }, 5000);
         }
       }
 
       async function fetchAndDecompress(url, mimeType, ext) {
         const response = await fetch(url);
-        const ds = new DecompressionStream("gzip");
-        const decompressedStream = response.body.pipeThrough(ds);
-        const blob = await new Response(decompressedStream).blob();
-        return URL.createObjectURL(new Blob([blob], { type: mimeType })) + ext;
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status + " ao carregar " + url);
+        }
+
+        try {
+          const ds = new DecompressionStream("gzip");
+          const decompressedStream = response.body.pipeThrough(ds);
+          const blob = await new Response(decompressedStream).blob();
+          return URL.createObjectURL(new Blob([blob], { type: mimeType })) + ext;
+        } catch (_) {
+          const fallbackResponse = await fetch(url);
+          const blob = await fallbackResponse.blob();
+          return URL.createObjectURL(new Blob([blob], { type: mimeType })) + ext;
+        }
       }
 
       document.querySelector("#unity-loading-bar").style.display = "block";
@@ -99,6 +111,9 @@
 
       var script = document.createElement("script");
       script.src = loaderUrl;
+      script.onerror = function() {
+        unityShowBanner("Falha ao carregar " + loaderUrl, "error");
+      };
       script.onload = async () => {
         try {
           const [dataUrl, frameworkUrl, codeUrl] = await Promise.all([
@@ -116,6 +131,7 @@
             companyName: "TheDevDude",
             productName: "ppUnityProjectBUILD",
             productVersion: "1.5",
+            devicePixelRatio: window.devicePixelRatio || 1,
             showBanner: unityShowBanner
           };
 
@@ -123,11 +139,13 @@
             document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
           }).then((unityInstance) => {
             document.querySelector("#unity-loading-bar").style.display = "none";
+            canvas.focus();
+            window.dispatchEvent(new Event("resize"));
           }).catch((message) => {
-            alert(message);
+            unityShowBanner(String(message), "error");
           });
         } catch (err) {
-          alert("Error loading game: " + err);
+          unityShowBanner("Error loading game: " + err, "error");
         }
       };
 
