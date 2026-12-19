@@ -37,5 +37,42 @@
     allowfullscreen>
   </iframe>
 
+  <script>
+    function funoxInit() {
+      if (window.FunOxSDK && typeof window.FunOxSDK.init === "function") {
+        window.FunOxSDK.init();
+      }
+    }
+
+    function funoxGameplayStart() {
+      if (window.FunOxSDK && typeof window.FunOxSDK.gameplayStart === "function") {
+        window.FunOxSDK.gameplayStart();
+      }
+    }
+
+    function funoxGameplayStop() {
+      if (window.FunOxSDK && typeof window.FunOxSDK.gameplayStop === "function") {
+        window.FunOxSDK.gameplayStop();
+      }
+    }
+
+    async function funoxCommercialBreak(onComplete) {
+      if (window.FunOxSDK && typeof window.FunOxSDK.commercialBreak === "function") {
+        try {
+          await window.FunOxSDK.commercialBreak();
+        } catch (err) {
+          console.warn("commercialBreak falhou ou foi ignorado:", err);
+        }
+      }
+      if (typeof onComplete === "function") {
+        onComplete();
+      }
+    }
+
+    window.addEventListener("load", () => {
+      funoxInit();
+    });
+  </script>
+
 </body>
 </html>
